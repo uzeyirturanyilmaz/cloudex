@@ -1,0 +1,19 @@
+{
+  "note": "Based on the 2026-12-20 benchmark (bench/RESULTS.md). All models scored 100% on four tasks. Choose by cost and move up one tier on failure.",
+  "ladder": ["light", "standard", "heavy", "max"],
+  "claude_tiers": {
+    "note": "claude-only mode (Codex unavailable): use the Agent tool's model parameter. Haiku and Sonnet scored 100% on coding tasks. Opus lost 4–1 to astra in design but clearly outperformed Haiku and Sonnet.",
+    "light":    { "model": "haiku",  "use": "search, summarize files, make simple edits, run tests" },
+    "standard": { "model": "sonnet", "use": "default for coding: features, bug fixes, writing tests" },
+    "heavy":    { "model": "sonnet", "use": "multi-file refactors and difficult bugs (use opus if it fails)" },
+    "max":      { "model": "opus",   "use": "all design work (with screenshot review rounds) and last-resort tasks" },
+    "vision":   { "model": "sonnet", "use": "screenshot and UI review" }
+  },
+  "tiers": {
+    "light":    { "model": "gpt-6-luna",    "effort": "low",    "use": "default for work across one or a few files, bug fixes, tests, searches, and summaries" },
+    "standard": { "model": "gpt-6-luna",    "effort": "medium", "use": "when light fails or the work is ambiguous or multi-step" },
+    "heavy":    { "model": "gpt-6.2-sol",   "effort": "medium", "use": "when standard fails, or for multi-file refactors and difficult bugs" },
+    "max":      { "model": "gpt-6.3-astra", "effort": "medium", "use": "all design work (12–0 in blind testing and 4–1 against Opus) and last-resort tasks. Uses the allowance fastest" },
+    "vision":   { "model": "gpt-6.1-terra", "effort": "low",    "use": "screenshot and UI review. Also the fastest model" }
+  }
+}

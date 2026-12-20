@@ -1,0 +1,8 @@
+# Machine-specific files
+config/mode.json
+*.bak-*
+# Raw benchmark output (keep only summary.md)
+bench/results/*/logs/
+bench/results/*/results.jsonl
+__pycache__/
+*.pyc
