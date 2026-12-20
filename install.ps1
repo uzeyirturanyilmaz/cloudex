@@ -20,6 +20,9 @@ param(
     [ValidateSet('auto', 'claude+codex', 'claude-only', 'codex-host')] [string]$Mode = 'auto',
     [switch]$Test, [switch]$Bench, [string]$Target
 )
+try { [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false) } catch {}
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+
 $ErrorActionPreference = 'Stop'
 $src = $PSScriptRoot
 $codexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }

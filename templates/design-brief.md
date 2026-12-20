@@ -1,4 +1,4 @@
-<!--
+﻿<!--
 cloudex design prompt template. This structure worked best in the blind tests on 2026-12-20.
 Write the project brief first (client, audience, content, requirements, target dimensions),
 then append this template. Fill in <TOOL>, <width>, and <height>.
@@ -29,10 +29,12 @@ Avoid experimental type effects that hurt readability.
 
 ## Review and revise (required)
 
-After building the design, take a screenshot, inspect it, and fix anything that needs work. Do at least two rounds.
+The orchestrator will send screenshots for review rounds. Inspect each set and fix anything that needs work.
+If you can run `<TOOL>` yourself (for example, outside a sandbox), capture, inspect, and revise the design
+yourself for at least two rounds.
 
     & "<TOOL>" -Html "<folder>\index.html" -Out "<folder>\_shot1.png" -W <width> -H <height> [-Full]
 
-For desktop sites, also check the full page with -Full.
+When taking desktop screenshots yourself, also check the full page with `-Full`.
 
 Finish with at most three lines describing your chosen fonts and the main design idea.

@@ -26,12 +26,23 @@ Read `mode` in `$CX\config\mode.json`:
 & "$HOME\.claude\skills\cloudex\scripts\cloudex-task.ps1" -Tier light -Dir <project> -Prompt "<task>"
 ```
 - For long prompts, use `-PromptFile <file>` or pipe the prompt in. `-Model` and `-Effort` override the tier.
-- Output includes one status line (model, time, tokens, thread, log path), Codex's final message, and a `[limit]` line.
+- Output includes a status line (model, time, tokens, thread, log path), Codex's final message, a file change summary for writable runs, and a `[limit]` line when usage is available.
   Read the log only if something fails or looks wrong.
 - For read-only research or review, use `-Sandbox read-only`. For images, use `-Tier vision -Image <png>`.
+- Use `-Network` to allow network access in the workspace-write sandbox.
+- Use `-NoPreamble` to omit the default run rules for writable tasks. Use `-KeepTmp` to retain `.cloudex-tmp` after the run.
+- For a project path containing non-ASCII characters, cloudex uses a reusable ASCII directory junction when it can create one.
 - Set the PowerShell `timeout` to 600000. Use `run_in_background` for long tasks.
 - Call independent subtasks that touch different files in parallel in the same message.
   Keep each file assigned to at most one Codex instance at a time.
+
+### What Codex can and cannot do
+
+The sandbox has no network by default and has no GPU, desktop access, screen capture, clicking,
+browser, or hardware access. It cannot delete files outside the workspace.
+Send GPU, desktop, hardware, screen capture, and real-browser tasks to a Claude sub-agent or run
+them yourself as orchestrator. Send pure code and logic tasks to Codex. For package or model
+downloads, use `-Network` or download them as orchestrator before delegating.
 
 ## Model tiers (`$CX\config\tiers.json`, benchmarks in `$CX\bench\RESULTS.md`)
 
@@ -44,12 +55,13 @@ Read `mode` in `$CX\config\mode.json`:
 | vision | gpt-6.1-terra / low | Screenshot and UI review. Also the fastest model |
 
 All models scored 100% on four tasks of increasing difficulty, and luna barely used any of the allowance.
-**Start with the cheapest tier. On failure, fix the prompt before escalating.** A failure means a test fails,
-Codex says it could not do or see something, or the result misses the request.
+**Start with the cheapest tier that suits the work. On failure, fix the prompt before escalating.**
+Start at heavy when implementing a written multi-step plan or producing several deliverables.
+Light and standard (luna) sometimes stop after reading or report edits they did not make.
+A `[!] NO FILES CHANGED` line or a missing deliverable counts as a failure, as do failed tests or reported blockers.
 - On the first failure, check the log, fix the prompt (for example, add missing context or clarify acceptance criteria), and retry at the same tier.
 - If the same approach fails twice for the same reason, move up one tier or change the approach. If blocked,
   tell the user what failed and what would unblock it.
-Luna sometimes answers without tools. Tell it to read the file or run the command first.
 
 ## Design work (websites, app screens, dashboards, visual interfaces)
 
@@ -61,9 +73,12 @@ Two blind tests on 2026-12-20, judged by the user (details in `$CX\bench\DESIGN-
 
 Rules:
 - Use `-Tier max` (astra/medium) for design. Exclude luna, terra, Sonnet, and Haiku from design work.
-- Build the prompt with `$CX\templates\design-brief.md`. Start with the project brief (client, audience,
-  content, requirements, target dimensions), then add the template. `<TOOL>` = `$CX\scripts\cloudex-screenshot.ps1`.
-- Require at least two screenshot review and revision rounds. This made the difference in the tests.
+- Have Codex build the design with `-Tier max` and the project brief (client, audience, content,
+  requirements, target dimensions), then append `$CX\templates\design-brief.md`. Set `<TOOL>` to
+  `$CX\scripts\cloudex-screenshot.ps1`.
+- From outside the sandbox, run `& "$CX\scripts\cloudex-design-review.ps1" -Dir <project> -Page <index.html> -Rounds 2 -BriefFile <brief.md>`.
+  Schedule at least two review rounds. The script captures screenshots and sends them to Codex with `-Image`,
+  stopping early if Codex replies `NO-CHANGES-NEEDED`. Open and inspect the `[final shots]` yourself.
 - Let the model choose the fonts. Google Fonts are allowed. Avoid requiring system fonts.
 - Offer design guidance as inspiration. Skip aesthetic checklists, which hurt benchmark results.
 - The user disliked visually interesting layouts that were awkward to use (such as a festival schedule with
@@ -102,8 +117,9 @@ Claude sub-agents do the work via the Agent tool (`$CX\config\tiers.json` → `c
 ## Usage limits
 
 Track Codex (ChatGPT plan) and Claude usage separately.
-- Every Codex call prints a `[limit]` line. `& "$CX\scripts\cloudex-limits.ps1"` shows usage as of the last Codex call.
-  Check it before delegating major work and avoid the `max` tier near the limit.
+- `& "$CX\scripts\cloudex-limits.ps1"` shows usage as of the last Codex call. A single heavy or max call can
+  move usage by 10 or more percentage points. Check before major work, re-check after every call above 75%,
+  and avoid the `max` tier near the limit.
 - For Claude, `get_usage` (ccd_session_mgmt) shows 5-hour and weekly usage. Read both before and after each Claude sub-agent runs
   and report the difference. A baseline is required to determine the sub-agent's usage.
 - **Stop at a clean point around 85%** for either limit. Leave changes in a consistent state and tell the

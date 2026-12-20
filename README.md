@@ -5,7 +5,7 @@ A benchmarked workflow (skill) for Claude Code and OpenAI Codex. To **save token
 To install on a new PC, tell your agent "install cloudex from https://github.com/uzeyirturanyilmaz/cloudex".
 
 - **Model tiers:** light → standard → heavy → max. Each task goes to the cheapest reliable model.
-- **Design template and review loop:** the model takes screenshots of its work and revises it over at least two rounds.
+- **Design template and review loop:** the orchestrator captures screenshots and sends them to Codex for review and revision.
 - **Usage tracking:** track Codex's 5-hour and weekly limits separately from Claude usage and stop at about 85%.
 - **Verification rules:** relay everything the sub-agent says it could not verify.
 
@@ -46,6 +46,6 @@ Optional: Python for benchmarks, and Edge or Chrome with Pillow for design scree
 | `SKILL.md` / `SKILL.codex.md` | Skill instructions for Claude and Codex |
 | `install.ps1`, `INSTALL.md` | Installer and agent instructions |
 | `config/tiers.json` | Tier → model/effort mapping |
-| `scripts/` | Codex task wrapper, limit reader, and screenshot tool |
+| `scripts/` | Codex task wrapper, limit reader, screenshot tool, and `cloudex-design-review.ps1` for orchestrated screenshot reviews |
 | `templates/design-brief.md` | Design brief template |
 | `bench/` | Benchmark tasks, grader, and results |

@@ -33,6 +33,9 @@ tell the user what failed and what would unblock it.
   target dimensions), then add the template. Skip aesthetic checklists, which hurt benchmark results.
 - **Review and revise at least twice**. Take a screenshot with `& "$CX\scripts\cloudex-screenshot.ps1" -Html <index.html> -Out <png> -W <width> -H <height> [-Full]`,
   inspect it, and revise. This made the difference in the blind tests.
+- If your sandbox blocks the browser, network, GPU, or desktop, ask the user to approve running the
+  blocked command outside the sandbox. An orchestrator outside the sandbox can use
+  `$CX\scripts\cloudex-design-review.ps1` to capture screenshots and send them to Codex for review.
 - Choose typefaces that suit the project. Google Fonts are allowed. Look beyond system fonts and avoid
   experimental effects that hurt readability.
 - The user liked strong illustrations and colors and disliked awkward "clever" layouts and generic AI design
